@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Supplier Module — ERP Style</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #050509;
+      --panel: #101014;
+      --panel-soft: #18181f;
+      --panel-strong: #0c0c10;
+      --border-subtle: #1f2933;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.2);
+      --accent-border: rgba(79, 70, 229, 0.6);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 55%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      background: var(--panel-strong);
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top header */
+    .topbar {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.24), transparent 60%);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .topbar-count {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--muted);
+      background: rgba(15,23,42,.8);
+    }
+
+    .badge-status {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(34,197,94,0.6);
+      color: #bbf7d0;
+      background: rgba(22,163,74,0.16);
+    }
+
+    .topbar-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      white-space: nowrap;
+    }
+
+    .btn-small {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 16px;
+      background: radial-gradient(circle at top, rgba(15,23,42,.85), #020617);
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 10px; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .topbar-right { width: 100%; justify-content: flex-end; }
+    }
+
+    /* LIST SECTION */
+
+    .list-section {
+      border-radius: 14px;
+      border: 1px solid rgba(15,23,42,0.9);
+      background: radial-gradient(circle at top, #020617, #020617);
+      padding: 14px 16px 8px;
+    }
+
+    .list-empty {
+      text-align: center;
+      padding: 38px 10px;
+      color: var(--muted);
+      background: radial-gradient(circle at top, #020826, #020617);
+      border-radius: 12px;
+      border: 1px solid rgba(15,23,42,0.9);
+    }
+
+    .pill-muted {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.55);
+      color: var(--muted);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .list-table-wrapper {
+      border-radius: 10px;
+      border: 1px solid rgba(31,41,55,0.95);
+      overflow: auto;
+      background: #050816;
+    }
+
+    .list-table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .list-table th,
+    .list-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid rgba(31,41,55,0.9);
+      white-space: nowrap;
+    }
+
+    .list-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9ca3af;
+      background: #020617;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .list-table tbody tr {
+      background: #020617;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .list-table tbody tr:nth-child(even) {
+      background: rgba(15,23,42,0.9);
+    }
+
+    .list-table tbody tr:hover {
+      background: rgba(30, 64, 175, 0.45);
+    }
+
+    .list-table tbody tr.active-row {
+      background: rgba(59,130,246,0.4);
+    }
+
+    .status-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34,197,94,0.16);
+      color: #bbf7d0;
+      border: 1px solid rgba(34,197,94,0.7);
+    }
+
+    .status-chip.disabled {
+      background: rgba(248,113,113,0.18);
+      color: #fecaca;
+      border-color: rgba(248,113,113,0.7);
+    }
+
+    .name-link {
+      background: none;
+      border: none;
+      color: #e5e7eb;
+      text-align: left;
+      padding: 0;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .name-link:hover {
+      color: #a5b4fc;
+      text-decoration: underline;
+    }
+
+    /* OVERLAY + MODAL (CREATOR) */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.78);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 40;
+      padding: 12px;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 760px;
+      max-height: 96vh;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: radial-gradient(circle at top, rgba(15,23,42,0.98), #020617);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.9);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(31,41,55,.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(to right, rgba(15,23,42,0.98), rgba(30,64,175,0.7));
+    }
+
+    .panel-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .panel-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .chip-warning {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+    }
+
+    .panel-body {
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .panel-header { padding-inline: 12px; }
+      .panel-body { padding-inline: 12px; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(31,41,55,0.9);
+      background: rgba(15,23,42,0.96);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #4b5563;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 1px rgba(79,70,229,.6);
+      background: #020617;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .panel-footer {
+      padding: 10px 16px 12px;
+      border-top: 1px solid rgba(31,41,55,.9);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: rgba(15,23,42,0.98);
+    }
+
+    @media (max-width: 480px) {
+      .panel-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .panel-footer .btn-ghost,
+      .panel-footer .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* DETAILS VIEW */
+
+    .details-card {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(9, 9, 13, 0.98);
+      overflow: hidden;
+    }
+
+    .details-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(31,41,55,.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .details-title-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top left, #1e293b, #020617);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 16px;
+      color: #e5e7eb;
+      border: 1px solid rgba(148,163,184,0.4);
+    }
+
+    .details-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .details-name {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .details-subline {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill-small {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(34,197,94,0.16);
+      border: 1px solid rgba(34,197,94,0.6);
+      color: #bbf7d0;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      padding: 8px 14px 0;
+      border-bottom: 1px solid rgba(31,41,55,.9);
+      background: #050816;
+    }
+
+    .tab {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab.active {
+      color: #e5e7eb;
+      border-bottom-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .tab-panels {
+      padding: 12px 16px 16px;
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .tab-panels { grid-template-columns: 1fr; }
+    }
+
+    .panel-section {
+      border-radius: 12px;
+      border: 1px solid rgba(31,41,55,0.9);
+      background: radial-gradient(circle at top, #020617, #020617);
+      padding: 10px 12px 12px;
+    }
+
+    .panel-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(31,41,55,0.8);
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label { color: var(--muted); }
+
+    .info-value {
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .address-block {
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-line;
+      background: rgba(15,23,42,0.96);
+      border-radius: 8px;
+      padding: 8px 9px;
+      border: 1px solid rgba(31,41,55,0.9);
+      color: #e5e7eb;
+    }
+
+    .table-mini {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .table-mini th,
+    .table-mini td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(31,41,55,0.85);
+      text-align: left;
+    }
+
+    .table-mini th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .hint-muted {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">Supplier</span>
+      <span class="topbar-count">0 of 0</span>
+      <span class="badge-status">Enabled</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-ghost btn-small" type="button">List View</button>
+      <button class="btn-primary" id="addSupplierBtn" type="button">+ Add Supplier</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SUPPLIER LIST VIEW -->
+    <section id="listSection" class="list-section">
+      <div id="listEmpty" class="list-empty">
+        Click on <span class="pill-muted">+ Add Supplier</span> to create a new supplier.
+      </div>
+
+      <div id="listTableWrapper" class="list-table-wrapper hidden">
+        <table class="list-table">
+          <thead>
+          <tr>
+            <th>Supplier Name</th>
+            <th>Status</th>
+            <th>Supplier Group</th>
+            <th>Supplier Type</th>
+            <th>Country</th>
+          </tr>
+          </thead>
+          <tbody id="listBody">
+          <!-- rows from JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CREATOR MODAL (CENTER) -->
+    <section id="creatorPanel" class="overlay hidden">
+      <div class="modal-panel">
+        <div class="panel-header">
+  <div class="panel-title-block">
+    <div class="panel-title">New Supplier</div>
+    <div class="panel-sub">Create a new supplier record</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span class="chip-warning">Not Saved</span>
+
+    <!-- 🔽 yahan naya Save button add karo -->
+    <button
+      class="btn-primary btn-small"
+      type="submit"
+      form="supplierForm"
+    >
+      Save
+    </button>
+    <!-- 🔼 yahan tak -->
+
+    <button class="btn-ghost btn-small" id="closeCreatorBtn" type="button">✕</button>
+  </div>
+</div>
+
+
+
+        <form id="supplierForm">
+          <div class="panel-body">
+
+            <!-- DETAILS -->
+            <section>
+
+              <div class="section-heading">Details</div>
+              <div class="section-sub">Basic information about the supplier</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fSupplierName">Supplier Name *</label>
+                  <input id="fSupplierName" type="text" placeholder="e.g. SHREE MAHAVIR EXPRESS" required />
+                </div>
+
+                <div class="field">
+                  <label for="fSupplierGroup">Supplier Group</label>
+                  <input id="fSupplierGroup" type="text" placeholder="e.g. Transporter, Local, Overseas" />
+                </div>
+
+                <div class="field">
+                  <label for="fCountry">Country</label>
+                  <input id="fCountry" type="text" value="India" />
+                </div>
+
+                <div class="field">
+                  <label for="fSupplierType">Supplier Type *</label>
+                  <select id="fSupplierType" required>
+                    <option value="Company">Company</option>
+                    <option value="Individual">Individual</option>
+                    <option value="Proprietorship">Proprietorship</option>
+                    <option value="Partnership">Partnership</option>
+                  </select>
+                </div>
+              </div>
+             
+
+              <div class="field-row">
+                <input id="fIsTransporter" type="checkbox" />
+                <label for="fIsTransporter">Is Transporter</label>
+              </div>
+            </section>
+
+            <!-- DEFAULTS -->
+            <section>
+              <div class="section-heading">Defaults</div>
+              <div class="section-sub">Default billing and pricing information</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fBillingCurrency">Billing Currency</label>
+                  <input id="fBillingCurrency" type="text" value="INR" />
+                </div>
+
+                <div class="field">
+                  <label for="fPriceList">Price List</label>
+                  <input id="fPriceList" type="text" placeholder="e.g. Standard Buying" />
+                </div>
+
+                <div class="field">
+                  <label for="fDefaultBank">Default Company Bank Account</label>
+                  <input id="fDefaultBank" type="text" placeholder="e.g. HDFC - Current A/c" />
+                </div>
+
+                <div class="field">
+                  <label for="fIFSC">IFSC Code</label>
+                  <input id="fIFSC" type="text" placeholder="e.g. HDFC0001234" />
+                </div>
+
+                <div class="field">
+                  <label for="fPaymentTerms">Default Payment Terms</label>
+                  <input id="fPaymentTerms" type="text" placeholder="e.g. 30 Days" />
+                </div>
+              </div>
+            </section>
+
+            <!-- PRIMARY CONTACT -->
+            <section>
+              <div class="section-heading">Primary Contact Details</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fEmail">Email ID</label>
+                  <input id="fEmail" type="email" placeholder="e.g. accounts@supplier.com" />
+                </div>
+
+                <div class="field">
+                  <label for="fMobile">Mobile Number</label>
+                  <input id="fMobile" type="tel" placeholder="e.g. 9876543210" />
+                </div>
+              </div>
+            </section>
+
+            <!-- ADDRESS DETAILS -->
+            <section>
+              <div class="section-heading">Address Details</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fPostalCode">Postal Code</label>
+                  <input id="fPostalCode" type="text" placeholder="e.g. 380006" />
+                </div>
+
+                <div class="field">
+                  <label for="fCity">City/Town</label>
+                  <input id="fCity" type="text" placeholder="e.g. Ahmedabad" />
+                </div>
+
+                <div class="field">
+                  <label for="fState">State/Province</label>
+                  <input id="fState" type="text" placeholder="e.g. Gujarat" />
+                </div>
+
+                <div class="field">
+                  <label for="fAddressCountry">Country</label>
+                  <input id="fAddressCountry" type="text" value="India" />
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="fBillTo">Bill To Address</label>
+                  <textarea id="fBillTo" placeholder="Full billing address"></textarea>
+                </div>
+
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="fShipTo">Ship To Address</label>
+                  <textarea id="fShipTo" placeholder="Full shipping address"></textarea>
+                </div>
+              </div>
+            </section>
+
+            <!-- TAX DETAILS -->
+            <section>
+              <div class="section-heading">Tax Details</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fGSTIN">GSTIN / UIN</label>
+                  <input id="fGSTIN" type="text" placeholder="e.g. 24AAUCS6355F1ZY" />
+                </div>
+
+                <div class="field">
+                  <label for="fGSTCategory">GST Category *</label>
+                  <select id="fGSTCategory" required>
+                    <option value="Unregistered">Unregistered</option>
+                    <option value="Registered Regular">Registered Regular</option>
+                    <option value="Registered Composition">Registered Composition</option>
+                    <option value="SEZ">SEZ</option>
+                    <option value="Overseas">Overseas</option>
+                    <option value="Deemed Export">Deemed Export</option>
+                    <option value="UIN Holders">UIN Holders</option>
+                    <option value="Tax Deductor">Tax Deductor</option>
+                    <option value="Tax Collector">Tax Collector</option>
+                    <option value="Input Service Distributor">Input Service Distributor</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="fTaxCategory">Tax Category</label>
+                  <select id="fTaxCategory">
+                    <option value="">-- Select --</option>
+                    <option value="Out-State">Out-State</option>
+                    <option value="Registered Composition">Registered Composition</option>
+                    <option value="Reverse Charge In-State">Reverse Charge In-State</option>
+                    <option value="Reverse Charge Out-State">Reverse Charge Out-State</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="fPAN">PAN</label>
+                  <input id="fPAN" type="text" placeholder="e.g. AAUCS6355F" />
+                </div>
+
+                <div class="field">
+                  <label for="fTaxWithholding">Tax Withholding Category</label>
+                  <input id="fTaxWithholding" type="text" placeholder="e.g. Section 194C" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <input id="fReverseCharge" type="checkbox" />
+                <label for="fReverseCharge">Reverse Charge Applicable</label>
+              </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section>
+              <div class="section-heading">Settings</div>
+              <div class="form-grid">
+                <div class="field-row">
+                  <input id="fAllowPO" type="checkbox" checked />
+                  <label for="fAllowPO">Allow Purchase Order Creation</label>
+                </div>
+                <div class="field-row">
+                  <input id="fAllowPI" type="checkbox" checked />
+                  <label for="fAllowPI">Allow Purchase Invoice Creation</label>
+                </div>
+                <div class="field-row">
+                  <input id="fIsFrozen" type="checkbox" />
+                  <label for="fIsFrozen">Is Frozen</label>
+                </div>
+                <div class="field-row">
+                  <input id="fDisabled" type="checkbox" />
+                  <label for="fDisabled">Disabled</label>
+                </div>
+                <div class="field-row">
+                  <input id="fBlockSupplier" type="checkbox" />
+                  <label for="fBlockSupplier">Block Supplier</label>
+                </div>
+              </div>
+            </section>
+
+          </div>
+
+          <div class="panel-footer">
+            <button class="btn-ghost" type="button" id="cancelCreateBtn">Cancel</button>
+            <button class="btn-primary" type="submit">Save Supplier</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SUPPLIER DETAILS VIEW (AFTER SAVE) -->
+    <section id="detailsView" class="details-card hidden">
+      <div class="details-header">
+        <div class="details-title-area">
+          <div class="avatar" id="dvAvatar">SP</div>
+          <div class="details-title-block">
+            <div class="details-name" id="dvName">Supplier Name</div>
+            <div class="details-subline" id="dvSubline">Country • Supplier Group • Supplier Type</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="status-pill-small" id="dvStatus">Enabled</span>
+          <button class="btn-ghost btn-small" type="button" id="editSupplierBtn">Edit</button>
+          <button class="btn-primary btn-small" type="button">Save</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active">Details</div>
+      </div>
+
+      <div class="tab-panels">
+        <!-- Details -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Details</div>
+          <div class="info-row">
+            <span class="info-label">Supplier Name</span>
+            <span class="info-value" id="dvDetName"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Supplier Group</span>
+            <span class="info-value" id="dvDetGroup"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Supplier Type</span>
+            <span class="info-value" id="dvDetType"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Country</span>
+            <span class="info-value" id="dvDetCountry"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Is Transporter</span>
+            <span class="info-value" id="dvDetTransporter"></span>
+          </div>
+        </div>
+
+        <!-- Defaults -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Defaults</div>
+          <div class="info-row">
+            <span class="info-label">Billing Currency</span>
+            <span class="info-value" id="dvDetCurrency"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Price List</span>
+            <span class="info-value" id="dvDetPriceList"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Default Bank Account</span>
+            <span class="info-value" id="dvDetBank"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">IFSC Code</span>
+            <span class="info-value" id="dvDetIFSC"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Payment Terms</span>
+            <span class="info-value" id="dvDetPaymentTerms"></span>
+          </div>
+        </div>
+
+        <!-- Tax Details -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Tax Details</div>
+          <div class="info-row">
+            <span class="info-label">GSTIN / UIN</span>
+            <span class="info-value" id="dvTaxGSTIN"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">GST Category</span>
+            <span class="info-value" id="dvTaxGSTCat"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Tax Category</span>
+            <span class="info-value" id="dvTaxCategory"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">PAN</span>
+            <span class="info-value" id="dvTaxPAN"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Reverse Charge Applicable</span>
+            <span class="info-value" id="dvTaxRCM"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Tax Withholding Category</span>
+            <span class="info-value" id="dvTaxWithholding"></span>
+          </div>
+        </div>
+
+        <!-- GST Status -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">GST Status</div>
+          <p class="hint-muted">
+            In real ERP, GST and PAN status can be fetched via integration.
+            Here it is just a static UI placeholder.
+          </p>
+        </div>
+
+        <!-- Bill / Ship To -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Bill To Address</div>
+          <div class="address-block" id="dvBillToBlock">
+            No billing address captured.
+          </div>
+        </div>
+
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Ship To Address</div>
+          <div class="address-block" id="dvShipToBlock">
+            No shipping address captured.
+          </div>
+        </div>
+
+        <!-- Primary Contact -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Primary Contact</div>
+          <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value" id="dvContactEmail"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Mobile</span>
+            <span class="info-value" id="dvContactMobile"></span>
+          </div>
+        </div>
+
+        <!-- Accounting -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Default Accounts</div>
+          <table class="table-mini">
+            <thead>
+            <tr>
+              <th>No.</th>
+              <th>Company</th>
+              <th>Default Account</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td>1</td>
+              <td id="dvAccCompany">Sheetal Electrotech</td>
+              <td id="dvAccAccount">Creditors - Default</td>
+            </tr>
+            </tbody>
+          </table>
+          <p class="hint-muted">Add Row logic can be implemented when backend is connected.</p>
+        </div>
+
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Payment Settings</div>
+          <div class="info-row">
+            <span class="info-label">Payment Terms</span>
+            <span class="info-value" id="dvAccPaymentTerms"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">IFSC Code</span>
+            <span class="info-value" id="dvAccIFSC"></span>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Supplier Settings</div>
+          <div class="info-row">
+            <span class="info-label">Allow Purchase Order</span>
+            <span class="info-value" id="dvSetAllowPO"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Allow Purchase Invoice</span>
+            <span class="info-value" id="dvSetAllowPI"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Is Frozen</span>
+            <span class="info-value" id="dvSetFrozen"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Disabled</span>
+            <span class="info-value" id="dvSetDisabled"></span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Block Supplier</span>
+            <span class="info-value" id="dvSetBlock"></span>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="panel-section" data-panel="details">
+          <div class="panel-section-title">Notes</div>
+          <p class="hint-muted">
+            You can extend this section later for internal notes, documents, and communication logs.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const addSupplierBtn = document.getElementById("addSupplierBtn");
+  const creatorPanel = document.getElementById("creatorPanel");
+  const closeCreatorBtn = document.getElementById("closeCreatorBtn");
+  const cancelCreateBtn = document.getElementById("cancelCreateBtn");
+  const supplierForm = document.getElementById("supplierForm");
+  const detailsView = document.getElementById("detailsView");
+
+  const topCount = document.querySelector(".topbar-count");
+
+  const listEmpty = document.getElementById("listEmpty");
+  const listTableWrapper = document.getElementById("listTableWrapper");
+  const listBody = document.getElementById("listBody");
+
+  const editSupplierBtn = document.getElementById("editSupplierBtn");
+
+  let suppliers = [];
+  let selectedIndex = -1;
+
+  function updateTopCount() {
+    if (suppliers.length === 0) {
+      topCount.textContent = "0 of 0";
+    } else {
+      topCount.textContent = `${selectedIndex + 1} of ${suppliers.length}`;
+    }
+  }
+
+  function openCreator() {
+    creatorPanel.classList.remove("hidden");
+  }
+
+  function closeCreator() {
+    creatorPanel.classList.add("hidden");
+  }
+
+  addSupplierBtn.addEventListener("click", openCreator);
+  closeCreatorBtn.addEventListener("click", closeCreator);
+  cancelCreateBtn.addEventListener("click", closeCreator);
+  editSupplierBtn.addEventListener("click", openCreator);
+
+  const yn = (v) => (v ? "Yes" : "No");
+
+  function renderList() {
+    listBody.innerHTML = "";
+
+    if (suppliers.length === 0) {
+      listEmpty.classList.remove("hidden");
+      listTableWrapper.classList.add("hidden");
+      detailsView.classList.add("hidden");
+      selectedIndex = -1;
+      updateTopCount();
+      return;
+    }
+
+    listEmpty.classList.add("hidden");
+    listTableWrapper.classList.remove("hidden");
+
+    suppliers.forEach((s, idx) => {
+      const tr = document.createElement("tr");
+      if (idx === selectedIndex) tr.classList.add("active-row");
+
+      const statusDisabled = s.disabled || s.blockSupplier;
+      const statusText = statusDisabled ? "Disabled" : "Enabled";
+
+      tr.innerHTML = `
+        <td><button class="name-link" type="button">${s.name}</button></td>
+        <td><span class="status-chip ${statusDisabled ? "disabled" : ""}">${statusText}</span></td>
+        <td>${s.group || "—"}</td>
+        <td>${s.type}</td>
+        <td>${s.country || "India"}</td>
+      `;
+
+      const nameBtn = tr.querySelector(".name-link");
+      nameBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        selectedIndex = idx;
+        loadDetails(s);
+        renderList();
+      });
+
+      tr.addEventListener("click", () => {
+        selectedIndex = idx;
+        loadDetails(s);
+        renderList();
+      });
+
+      listBody.appendChild(tr);
+    });
+
+    updateTopCount();
+  }
+
+  function loadDetails(data) {
+    const initials = data.name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase();
+    document.getElementById("dvAvatar").textContent = initials || "SP";
+
+    document.getElementById("dvName").textContent = data.name;
+    document.getElementById("dvSubline").textContent =
+      (data.country || "India") +
+      (data.group ? " • " + data.group : "") +
+      (data.type ? " • " + data.type : "");
+
+    // Details
+    document.getElementById("dvDetName").textContent = data.name;
+    document.getElementById("dvDetGroup").textContent = data.group || "—";
+    document.getElementById("dvDetType").textContent = data.type || "—";
+    document.getElementById("dvDetCountry").textContent = data.country || "India";
+    document.getElementById("dvDetTransporter").textContent = yn(data.isTransporter);
+
+    // Defaults
+    document.getElementById("dvDetCurrency").textContent = data.billingCurrency || "INR";
+    document.getElementById("dvDetPriceList").textContent = data.priceList || "—";
+    document.getElementById("dvDetBank").textContent = data.defaultBank || "—";
+    document.getElementById("dvDetIFSC").textContent = data.ifsc || "—";
+    document.getElementById("dvDetPaymentTerms").textContent = data.paymentTerms || "—";
+
+    // Tax
+    document.getElementById("dvTaxGSTIN").textContent = data.gstin || "—";
+    document.getElementById("dvTaxGSTCat").textContent = data.gstCategory || "—";
+    document.getElementById("dvTaxCategory").textContent = data.taxCategory || "—";
+    document.getElementById("dvTaxPAN").textContent = data.pan || "—";
+    document.getElementById("dvTaxRCM").textContent = yn(data.reverseCharge);
+    document.getElementById("dvTaxWithholding").textContent = data.taxWithholding || "—";
+
+    // Contact
+    document.getElementById("dvContactEmail").textContent = data.email || "—";
+    document.getElementById("dvContactMobile").textContent = data.mobile || "—";
+
+    // Addresses
+    const fallbackParts = [
+      data.billTo,
+      data.city && data.state ? data.city + ", " + data.state : data.city || data.state,
+      data.postalCode && "PIN Code: " + data.postalCode,
+      data.addressCountry || data.country || "India",
+      data.gstin && "GSTIN: " + data.gstin,
+    ].filter(Boolean);
+    const fallbackAddr = fallbackParts.join("\n");
+
+    document.getElementById("dvBillToBlock").textContent =
+      data.billTo || fallbackAddr || "No billing address captured.";
+
+    document.getElementById("dvShipToBlock").textContent =
+      data.shipTo || fallbackAddr || "No shipping address captured.";
+
+    // Accounting
+    document.getElementById("dvAccPaymentTerms").textContent = data.paymentTerms || "—";
+    document.getElementById("dvAccIFSC").textContent = data.ifsc || "—";
+
+    // Settings
+    document.getElementById("dvSetAllowPO").textContent = yn(data.allowPO);
+    document.getElementById("dvSetAllowPI").textContent = yn(data.allowPI);
+    document.getElementById("dvSetFrozen").textContent = yn(data.isFrozen);
+    document.getElementById("dvSetDisabled").textContent = yn(data.disabled);
+    document.getElementById("dvSetBlock").textContent = yn(data.blockSupplier);
+
+    // Status
+    const statusEl = document.getElementById("dvStatus");
+    if (data.disabled || data.blockSupplier) {
+      statusEl.textContent = "Disabled";
+      statusEl.style.background = "rgba(248,113,113,0.16)";
+      statusEl.style.borderColor = "rgba(248,113,113,0.7)";
+      statusEl.style.color = "#fecaca";
+    } else {
+      statusEl.textContent = "Enabled";
+      statusEl.style.background = "rgba(34,197,94,0.16)";
+      statusEl.style.borderColor = "rgba(34,197,94,0.7)";
+      statusEl.style.color = "#bbf7d0";
+    }
+
+    detailsView.classList.remove("hidden");
+    updateTopCount();
+  }
+
+  supplierForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const data = {
+      name: document.getElementById("fSupplierName").value.trim(),
+      group: document.getElementById("fSupplierGroup").value.trim(),
+      country: document.getElementById("fCountry").value.trim() || "India",
+      type: document.getElementById("fSupplierType").value,
+      isTransporter: document.getElementById("fIsTransporter").checked,
+
+      billingCurrency: document.getElementById("fBillingCurrency").value.trim(),
+      priceList: document.getElementById("fPriceList").value.trim(),
+      defaultBank: document.getElementById("fDefaultBank").value.trim(),
+      ifsc: document.getElementById("fIFSC").value.trim(),
+      paymentTerms: document.getElementById("fPaymentTerms").value.trim(),
+
+      email: document.getElementById("fEmail").value.trim(),
+      mobile: document.getElementById("fMobile").value.trim(),
+
+      postalCode: document.getElementById("fPostalCode").value.trim(),
+      city: document.getElementById("fCity").value.trim(),
+      state: document.getElementById("fState").value.trim(),
+      addressCountry: document.getElementById("fAddressCountry").value.trim(),
+      billTo: document.getElementById("fBillTo").value.trim(),
+      shipTo: document.getElementById("fShipTo").value.trim(),
+
+      gstin: document.getElementById("fGSTIN").value.trim(),
+      gstCategory: document.getElementById("fGSTCategory").value,
+      taxCategory: document.getElementById("fTaxCategory").value,
+      pan: document.getElementById("fPAN").value.trim(),
+      taxWithholding: document.getElementById("fTaxWithholding").value.trim(),
+      reverseCharge: document.getElementById("fReverseCharge").checked,
+
+      allowPO: document.getElementById("fAllowPO").checked,
+      allowPI: document.getElementById("fAllowPI").checked,
+      isFrozen: document.getElementById("fIsFrozen").checked,
+      disabled: document.getElementById("fDisabled").checked,
+      blockSupplier: document.getElementById("fBlockSupplier").checked,
+    };
+
+    if (!data.name) {
+      alert("Supplier name is required.");
+      return;
+    }
+
+    suppliers.push(data);
+    selectedIndex = suppliers.length - 1;
+
+    renderList();
+    loadDetails(data);
+    closeCreator();
+    supplierForm.reset();
+    document.getElementById("fCountry").value = "India";
+    document.getElementById("fAddressCountry").value = "India";
+    document.getElementById("fBillingCurrency").value = "INR";
+  });
+
+  // initial
+  renderList();
+</script>
+</body>
+</html>
